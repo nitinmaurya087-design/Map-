@@ -7,9 +7,10 @@ interface TopBarProps {
   onViewChange: (view: AppView) => void;
   hasModel: boolean;
   isModeling?: boolean;
+  backendConnected?: boolean;
 }
 
-export function TopBar({ activeView, onViewChange, hasModel, isModeling }: TopBarProps) {
+export function TopBar({ activeView, onViewChange, hasModel, isModeling, backendConnected }: TopBarProps) {
   return (
     <header className="topbar">
       <div className="brand">
@@ -56,7 +57,13 @@ export function TopBar({ activeView, onViewChange, hasModel, isModeling }: TopBa
       <div className="status-pills">
         <span className={`status-chip ${isModeling ? 'busy' : 'ready'}`}>
           <span className="status-dot" />
-          {isModeling ? 'Building Model' : hasModel ? 'Model Ready' : 'Standby'}
+          {isModeling
+            ? 'Building Model'
+            : backendConnected
+              ? 'Backend Live'
+              : hasModel
+                ? 'Model Ready'
+                : 'Browser Studio'}
         </span>
       </div>
     </header>

@@ -241,6 +241,8 @@ export function DigitalTwinViewer({ run }: DigitalTwinViewerProps) {
           className={`btn ${engine === 'threejs' ? 'btn-active' : ''}`}
           style={{ padding: '4px 10px', fontSize: 11 }}
           onClick={() => setEngine('threejs')}
+          disabled={!run.mesh_download_url}
+          title={run.mesh_download_url ? 'Inspect metric .GLB mesh in Three.js' : 'Connect backend for .GLB mesh export'}
         >
           <Box size={12} /> Three.js .GLB Studio
         </button>

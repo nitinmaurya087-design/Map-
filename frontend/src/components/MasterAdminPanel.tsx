@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Activity, BarChart3, Cpu, Database, HardDrive, RefreshCw, Save, ShieldCheck, Sliders } from 'lucide-react';
 
-import { api } from '../api/client';
+import { API_BASE, api, isBackendOnline } from '../api/client';
 import type { AsyncJobStatus } from '../types/geospatial';
 
 export interface MasterPipelinePrefs {
@@ -73,6 +73,11 @@ export function MasterAdminPanel() {
   }
 
   async function loadAll() {
+    if (!isBackendOnline()) {
+      setLoading(false);
+      setError(null);
+      return;
+    }
     setLoading(true);
     setError(null);
     try {
@@ -186,6 +191,52 @@ export function MasterAdminPanel() {
     }
   }
 
+  if (!isBackendOnline()) {
+    return (
+      <div
+        style={{
+          height: '100%',
+          overflowY: 'auto',
+          padding: 28,
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'flex-start',
+          background: 'var(--bg-canvas)',
+        }}
+      >
+        <div className="card" style={{ maxWidth: 620, width: '100%', padding: 24, marginTop: 24 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
+            <Sliders size={18} color="#e85d2a" />
+            <h2 style={{ margin: 0, fontSize: 17 }}>Pipeline &amp; ML Backend</h2>
+          </div>
+          <p style={{ margin: '0 0 14px 0', color: 'var(--text-secondary)', fontSize: 12.5, lineHeight: 1.55 }}>
+            GeoTwin is running smoothly in <strong style={{ color: 'var(--text-primary)' }}>Browser Studio Mode</strong>.
+            Location search, coordinate navigation, footprint drawing, saved sites, and live OpenStreetMap 3D building
+            previews all work directly in your browser.
+          </p>
+          <div
+            className="mono-meta"
+            style={{
+              padding: '10px 12px',
+              background: 'var(--bg-input)',
+              border: '1px solid var(--border)',
+              borderRadius: 'var(--radius-sm)',
+              marginBottom: 14,
+              lineHeight: 1.6,
+            }}
+          >
+            <div>API Endpoint: {API_BASE || 'Not configured (VITE_API_BASE_URL)'}</div>
+            <div>Status: Standalone browser preview active</div>
+          </div>
+          <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: 11.5, lineHeight: 1.5 }}>
+            To enable PyTorch/ONNX segmentation, DEM terrain processing, and <code>.glb</code> mesh exports, deploy{' '}
+            <code>backend/</code> (FastAPI + MySQL) to Railway and set <code>VITE_API_BASE_URL</code> in Vercel.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   if (loading && !config) {
     return (
       <div style={{ padding: 24, color: '#a19f96' }}>
@@ -197,7 +248,7 @@ export function MasterAdminPanel() {
   const db = config?.database?.live_health || {};
 
   return (
-    <div style={{ height: '100%', overflowY: 'auto', padding: 20, background: '#070c16' }}>
+    <div style={{ height: '100%', overflowY: 'auto', padding: 20, background: 'var(--bg-canvas)' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
         <div>
           <h2 style={{ margin: 0, fontSize: 18, display: 'flex', alignItems: 'center', gap: 8 }}>

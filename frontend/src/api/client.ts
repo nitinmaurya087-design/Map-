@@ -9,9 +9,30 @@ import type {
   UserInfo,
 } from '../types/geospatial';
 
+import {
+  createBoxPolygon,
+  deleteLocalAoi,
+  estimateUtmEpsg,
+  fetchOsmBuildingsAtPoint,
+  getLocalProject,
+  getLocalRunsForAoi,
+  loadLocalAois,
+  parseCoordinateInput,
+  saveLocalAoi,
+  searchPlacesNominatim,
+} from './standalone';
+
+const EXPLICIT_API_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.trim().replace(/\/$/, '') || '';
+
 export const API_BASE =
-  (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, '') ||
-  'http://127.0.0.1:8000';
+  EXPLICIT_API_BASE || (import.meta.env.DEV ? 'http://127.0.0.1:8000' : '');
+
+export const HAS_REMOTE_API = Boolean(API_BASE);
+
+let backendOnline = false;
+export function isBackendOnline(): boolean {
+  return backendOnline;
+}
 
 const TOKEN_STORAGE_KEY = 'geotwin_token';
 let onUnauthorizedCb: (() => void) | null = null;
@@ -49,7 +70,10 @@ export function resolveAssetUrl(pathOrUrl: string | null | undefined): string {
   return `${API_BASE}${pathOrUrl}`;
 }
 
-async function request<T>(path: string, options?: RequestInit): Promise<T> {
+async function request<T>(path: string, options?: RequestInit, timeoutMs = 15000): Promise<T> {
+  if (!API_BASE) {
+    throw new Error('BACKEND_NOT_CONFIGURED');
+  }
   const token = getAuthToken();
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
@@ -59,10 +83,18 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const res = await fetch(`${API_BASE}${path}`, {
-    ...options,
-    headers,
-  });
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE}${path}`, {
+      ...options,
+      headers,
+      signal: options?.signal || controller.signal,
+    });
+  } finally {
+    clearTimeout(timer);
+  }
   if (!res.ok) {
     if (res.status === 401 && !path.startsWith('/api/auth/')) {
       setAuthToken(null);
@@ -88,13 +120,22 @@ export const api = {
     request<any>('/api/admin/config', { method: 'PATCH', body: JSON.stringify(payload) }),
 
   activateMasterSession: async (): Promise<AuthTokenResponse> => {
+    if (!API_BASE) {
+      backendOnline = false;
+      throw new Error('BACKEND_NOT_CONFIGURED');
+    }
     if (!masterActivationPromise) {
       masterActivationPromise = request<AuthTokenResponse>('/api/auth/master-session', {
         method: 'POST',
-      })
+      }, 3000)
         .then((res) => {
+          backendOnline = true;
           setAuthToken(res.access_token);
           return res;
+        })
+        .catch((err) => {
+          backendOnline = false;
+          throw err;
         })
         .finally(() => {
           masterActivationPromise = null;
@@ -109,38 +150,89 @@ export const api = {
       body: JSON.stringify({ scope, resource, base_path, extra_params }),
     }),
 
-  listProjects: () => request<Project[]>('/api/projects'),
-  createProject: (data: { name: string; description?: string; center_lat?: number; center_lon?: number }) =>
-    request<Project>('/api/projects', { method: 'POST', body: JSON.stringify(data) }),
+  listProjects: async (): Promise<Project[]> => {
+    if (!backendOnline) return [getLocalProject()];
+    return request<Project[]>('/api/projects');
+  },
+  createProject: async (data: { name: string; description?: string; center_lat?: number; center_lon?: number }): Promise<Project> => {
+    if (!backendOnline) return getLocalProject();
+    return request<Project>('/api/projects', { method: 'POST', body: JSON.stringify(data) });
+  },
   deleteProject: (id: string) => request<{ deleted: boolean }>(`/api/projects/${id}`, { method: 'DELETE' }),
 
-  listProjectAois: (projectId: string) => request<AOI[]>(`/api/projects/${projectId}/aois`),
-  createAoi: (data: {
+  listProjectAois: async (projectId: string): Promise<AOI[]> => {
+    if (!backendOnline) return loadLocalAois();
+    return request<AOI[]>(`/api/projects/${projectId}/aois`);
+  },
+  createAoi: async (data: {
     project_id: string;
     name: string;
     source: 'user_drawn' | 'osm_selected' | 'coordinate_box';
     geometry: GeoJSONPolygon;
     notes?: string;
-  }) => request<AOI>('/api/aois', { method: 'POST', body: JSON.stringify(data) }),
+  }): Promise<AOI> => {
+    if (!backendOnline) return saveLocalAoi(data);
+    return request<AOI>('/api/aois', { method: 'POST', body: JSON.stringify(data) });
+  },
   updateAoi: (aoiId: string, data: { name?: string; geometry?: GeoJSONPolygon; notes?: string }) =>
     request<AOI>(`/api/aois/${aoiId}`, { method: 'PATCH', body: JSON.stringify(data) }),
-  deleteAoi: (aoiId: string) => request<{ deleted: boolean }>(`/api/aois/${aoiId}`, { method: 'DELETE' }),
+  deleteAoi: async (aoiId: string): Promise<{ deleted: boolean }> => {
+    if (!backendOnline) {
+      deleteLocalAoi(aoiId);
+      return { deleted: true };
+    }
+    return request<{ deleted: boolean }>(`/api/aois/${aoiId}`, { method: 'DELETE' });
+  },
 
-  searchPlaces: (q: string) =>
-    request<{ query: string; results: GeocodeResult[] }>(`/api/geo/search?q=${encodeURIComponent(q)}`),
-  validateCoords: (raw_input: string, boxRadiusM = 120) =>
-    request<{
-      valid: boolean;
-      latitude: number;
-      longitude: number;
-      utm_epsg: number;
-      suggested_aoi_polygon: GeoJSONPolygon;
-    }>(`/api/geo/validate-coords?box_radius_m=${boxRadiusM}`, {
-      method: 'POST',
-      body: JSON.stringify({ raw_input }),
-    }),
-  getOsmContextAtPoint: (lat: number, lon: number, radiusM = 100) =>
-    request<any>(`/api/geo/osm-context?lat=${lat}&lon=${lon}&radius_m=${radiusM}`),
+  searchPlaces: async (q: string): Promise<{ query: string; results: GeocodeResult[] }> => {
+    if (!backendOnline) return searchPlacesNominatim(q);
+    try {
+      return await request<{ query: string; results: GeocodeResult[] }>(`/api/geo/search?q=${encodeURIComponent(q)}`);
+    } catch {
+      return searchPlacesNominatim(q);
+    }
+  },
+  validateCoords: async (raw_input: string, boxRadiusM = 120) => {
+    if (!backendOnline) {
+      const { lat, lon } = parseCoordinateInput(raw_input);
+      return {
+        valid: true,
+        latitude: lat,
+        longitude: lon,
+        utm_epsg: estimateUtmEpsg(lat, lon),
+        suggested_aoi_polygon: createBoxPolygon(lat, lon, boxRadiusM),
+      };
+    }
+    try {
+      return await request<{
+        valid: boolean;
+        latitude: number;
+        longitude: number;
+        utm_epsg: number;
+        suggested_aoi_polygon: GeoJSONPolygon;
+      }>(`/api/geo/validate-coords?box_radius_m=${boxRadiusM}`, {
+        method: 'POST',
+        body: JSON.stringify({ raw_input }),
+      });
+    } catch {
+      const { lat, lon } = parseCoordinateInput(raw_input);
+      return {
+        valid: true,
+        latitude: lat,
+        longitude: lon,
+        utm_epsg: estimateUtmEpsg(lat, lon),
+        suggested_aoi_polygon: createBoxPolygon(lat, lon, boxRadiusM),
+      };
+    }
+  },
+  getOsmContextAtPoint: async (lat: number, lon: number, radiusM = 100) => {
+    if (!backendOnline) return fetchOsmBuildingsAtPoint(lat, lon, radiusM);
+    try {
+      return await request<any>(`/api/geo/osm-context?lat=${lat}&lon=${lon}&radius_m=${radiusM}`);
+    } catch {
+      return fetchOsmBuildingsAtPoint(lat, lon, radiusM);
+    }
+  },
 
   runAnalysis: (
     aoiId: string,
@@ -180,7 +272,10 @@ export const api = {
     request<{ job_id: string; status: string; retry_of: string }>(`/api/jobs/${jobId}/retry`, {
       method: 'POST',
     }),
-  listAoiRuns: (aoiId: string) => request<AnalysisRun[]>(`/api/analysis/${aoiId}/runs`),
+  listAoiRuns: async (aoiId: string): Promise<AnalysisRun[]> => {
+    if (!backendOnline) return getLocalRunsForAoi(aoiId);
+    return request<AnalysisRun[]>(`/api/analysis/${aoiId}/runs`);
+  },
   getRun: (runId: string) => request<AnalysisRun>(`/api/analysis/runs/${runId}`),
 
   updateBuilding: (

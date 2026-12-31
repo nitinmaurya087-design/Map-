@@ -1,7 +1,8 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Compass } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 
-import { api } from './api/client';
+import { api, isBackendOnline } from './api/client';
+import { buildClientSideAnalysisRun } from './api/standalone';
 import { CoordinateSearchPanel, type DrawMode } from './components/CoordinateSearchPanel';
 import { LayerControlPanel } from './components/LayerControlPanel';
 import { MapCanvas, type MapCanvasHandle } from './components/MapCanvas';
@@ -17,8 +18,7 @@ export default function App() {
   const mapRef = useRef<MapCanvasHandle | null>(null);
 
   const [activeView, setActiveView] = useState<AppView>('map');
-  const [systemReady, setSystemReady] = useState<boolean>(false);
-  const [activationError, setActivationError] = useState<string | null>(null);
+  const [backendConnected, setBackendConnected] = useState<boolean>(false);
 
   const [projects, setProjects] = useState<Project[]>([]);
   const [selectedProjectId, setSelectedProjectId] = useState<string>('');
@@ -64,23 +64,27 @@ export default function App() {
     setSelectedProjectId((prev) => prev || list[0].id);
   }
 
-  async function activateSystem() {
-    setActivationError(null);
+  async function initWorkspace() {
     try {
       await api.activateMasterSession();
-      setSystemReady(true);
+      setBackendConnected(true);
+    } catch {
+      // Gracefully operate in standalone browser mode with zero blocking error
+      setBackendConnected(false);
+    }
+    try {
       await loadProjects();
-    } catch (err: any) {
-      setActivationError(err?.message || 'Unable to connect to GeoTwin backend');
+    } catch {
+      // Ignore transient startup errors
     }
   }
 
   useEffect(() => {
-    activateSystem();
+    void initWorkspace();
   }, []);
 
   useEffect(() => {
-    if (!selectedProjectId || !systemReady) {
+    if (!selectedProjectId) {
       setAois([]);
       return;
     }
@@ -99,7 +103,7 @@ export default function App() {
         }
       })
       .catch(() => {});
-  }, [selectedProjectId, systemReady]);
+  }, [selectedProjectId, backendConnected]);
 
   async function pollJobUntilDone(jobId: string): Promise<AsyncJobStatus> {
     while (true) {
@@ -116,6 +120,37 @@ export default function App() {
     setModeling(true);
     setModelError(null);
     try {
+      if (!isBackendOnline()) {
+        setModelJob({
+          job_id: `local-${Date.now()}`,
+          job_type: 'aoi_preview',
+          target_id: targetAoi.id,
+          status: 'running',
+          stage: 'overpass',
+          progress_pct: 45,
+          message: 'Fetching OpenStreetMap 3D footprints...',
+          cancel_requested: false,
+          result: null,
+          error: null,
+        });
+        const previewRun = await buildClientSideAnalysisRun(targetAoi);
+        setModelJob({
+          job_id: previewRun.id,
+          job_type: 'aoi_preview',
+          target_id: targetAoi.id,
+          status: 'completed',
+          stage: 'done',
+          progress_pct: 100,
+          message: '3D preview ready.',
+          cancel_requested: false,
+          result: previewRun,
+          error: null,
+        });
+        setActiveRun(previewRun);
+        setActiveView('twin3d');
+        return;
+      }
+
       let zoomLevel = 18;
       let probThreshold = 0.4371;
       try {
@@ -252,42 +287,6 @@ export default function App() {
       .catch(() => setActiveRun(null));
   }
 
-  if (!systemReady) {
-    return (
-      <div className="boot-screen">
-        <div className="boot-card">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
-            <div className="brand-mark">
-              <Compass size={16} strokeWidth={2.2} />
-            </div>
-            <div>
-              <div style={{ fontSize: 16, fontWeight: 700, letterSpacing: '-0.02em' }}>GeoTwin 3D</div>
-              <div className="mono-meta">Survey &amp; Massing Studio</div>
-            </div>
-          </div>
-
-          {activationError ? (
-            <>
-              <div className="error-banner" style={{ marginBottom: 14 }}>
-                {activationError}
-              </div>
-              <button className="btn btn-primary" style={{ width: '100%' }} onClick={activateSystem}>
-                Retry Connection
-              </button>
-            </>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <div className="progress-track" style={{ marginBottom: 0 }}>
-                <div className="progress-fill" style={{ width: '48%' }} />
-              </div>
-              <div className="mono-meta">Connecting to GeoTwin workspace...</div>
-            </div>
-          )}
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="app-shell">
       <TopBar
@@ -295,6 +294,7 @@ export default function App() {
         onViewChange={setActiveView}
         hasModel={Boolean(activeRun)}
         isModeling={modeling}
+        backendConnected={backendConnected}
       />
 
       <main className="workspace">
