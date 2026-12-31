@@ -286,6 +286,15 @@ export interface AsyncJobStatus {
   error: string | null;
 }
 
+export interface GpsFix {
+  lat: number;
+  lon: number;
+  accuracyM: number;
+  heading?: number | null;
+  speedMps?: number | null;
+  timestamp: number;
+}
+
 export interface MapLayerState {
   basemap: 'satellite' | 'hybrid' | 'streets';
   terrain3d: boolean;

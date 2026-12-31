@@ -2,13 +2,13 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 
 import { api, isBackendOnline } from './api/client';
-import { buildClientSideAnalysisRun } from './api/standalone';
+import { buildClientSideAnalysisRun, createBoxPolygon } from './api/standalone';
 import { CoordinateSearchPanel, type DrawMode } from './components/CoordinateSearchPanel';
 import { LayerControlPanel } from './components/LayerControlPanel';
 import { MapCanvas, type MapCanvasHandle } from './components/MapCanvas';
 import { getMasterPipelinePrefs, MasterAdminPanel } from './components/MasterAdminPanel';
 import { TopBar, type AppView } from './components/TopBar';
-import type { AOI, AnalysisRun, AsyncJobStatus, GeoJSONPolygon, MapLayerState, Project } from './types/geospatial';
+import type { AOI, AnalysisRun, AsyncJobStatus, GeoJSONPolygon, GpsFix, MapLayerState, Project } from './types/geospatial';
 
 const DigitalTwinViewer = lazy(() =>
   import('./components/DigitalTwinViewer').then((m) => ({ default: m.DigitalTwinViewer }))
@@ -34,6 +34,97 @@ export default function App() {
   const [modeling, setModeling] = useState(false);
   const [modelJob, setModelJob] = useState<AsyncJobStatus | null>(null);
   const [modelError, setModelError] = useState<string | null>(null);
+
+  const gpsWatchRef = useRef<number | null>(null);
+  const gpsHasFlownRef = useRef<boolean>(false);
+  const [gpsLocation, setGpsLocation] = useState<GpsFix | null>(null);
+  const [gpsActive, setGpsActive] = useState<boolean>(false);
+  const [gpsError, setGpsError] = useState<string | null>(null);
+
+  function stopGpsTracking() {
+    if (gpsWatchRef.current !== null && typeof navigator !== 'undefined' && navigator.geolocation) {
+      navigator.geolocation.clearWatch(gpsWatchRef.current);
+      gpsWatchRef.current = null;
+    }
+    setGpsActive(false);
+  }
+
+  function startGpsTracking() {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      setGpsError('GPS / Geolocation is not supported in this browser.');
+      return;
+    }
+    setGpsError(null);
+    gpsHasFlownRef.current = false;
+    setGpsActive(true);
+
+    if (gpsWatchRef.current !== null) {
+      navigator.geolocation.clearWatch(gpsWatchRef.current);
+    }
+
+    gpsWatchRef.current = navigator.geolocation.watchPosition(
+      (pos) => {
+        const fix: GpsFix = {
+          lat: pos.coords.latitude,
+          lon: pos.coords.longitude,
+          accuracyM: pos.coords.accuracy || 15,
+          heading: pos.coords.heading,
+          speedMps: pos.coords.speed,
+          timestamp: pos.timestamp,
+        };
+        setGpsLocation(fix);
+        setGpsError(null);
+        if (!gpsHasFlownRef.current) {
+          gpsHasFlownRef.current = true;
+          mapRef.current?.flyTo(fix.lat, fix.lon, 18.2);
+        }
+      },
+      (err) => {
+        stopGpsTracking();
+        if (err.code === err.PERMISSION_DENIED) {
+          setGpsError('Location permission denied. Allow location access in browser settings.');
+        } else if (err.code === err.POSITION_UNAVAILABLE) {
+          setGpsError('GPS position unavailable on this device.');
+        } else {
+          setGpsError('GPS request timed out. Try again outdoors or check location settings.');
+        }
+      },
+      { enableHighAccuracy: true, maximumAge: 3000, timeout: 15000 }
+    );
+  }
+
+  function handleToggleGps() {
+    if (gpsActive) {
+      stopGpsTracking();
+    } else {
+      startGpsTracking();
+    }
+  }
+
+  function handleRecenterGps() {
+    if (gpsLocation && gpsActive) {
+      mapRef.current?.flyTo(gpsLocation.lat, gpsLocation.lon, 18.2);
+    } else {
+      startGpsTracking();
+    }
+  }
+
+  function handleFrameGpsLocation() {
+    if (!gpsLocation) return;
+    const poly = createBoxPolygon(gpsLocation.lat, gpsLocation.lon, 75);
+    setDraftPolygon(poly);
+    setDraftSource('coordinate_box');
+    setAoiName(`My Location (${gpsLocation.lat.toFixed(4)}, ${gpsLocation.lon.toFixed(4)})`);
+    mapRef.current?.flyTo(gpsLocation.lat, gpsLocation.lon, 18.2);
+  }
+
+  useEffect(() => {
+    return () => {
+      if (gpsWatchRef.current !== null && typeof navigator !== 'undefined' && navigator.geolocation) {
+        navigator.geolocation.clearWatch(gpsWatchRef.current);
+      }
+    };
+  }, []);
 
   const [layers, setLayers] = useState<MapLayerState>({
     basemap: 'hybrid',
@@ -325,6 +416,11 @@ export default function App() {
               onRetryJob={handleRetryJob}
               hasActiveModel={Boolean(activeRun)}
               onOpen3DModel={() => setActiveView('twin3d')}
+              gpsLocation={gpsLocation}
+              gpsActive={gpsActive}
+              gpsError={gpsError}
+              onToggleGps={handleToggleGps}
+              onFrameGpsLocation={handleFrameGpsLocation}
             />
           </aside>
         )}
@@ -357,6 +453,9 @@ export default function App() {
                 void handleCreate3DModel(name, poly, 'osm_selected');
               }}
               onSelectAoi={handleSelectAoi}
+              gpsLocation={gpsLocation}
+              gpsActive={gpsActive}
+              onRecenterGps={handleRecenterGps}
             />
             <LayerControlPanel
               layers={layers}

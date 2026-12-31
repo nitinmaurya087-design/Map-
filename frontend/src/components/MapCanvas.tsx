@@ -9,9 +9,23 @@ import {
 } from 'terra-draw';
 import { TerraDrawMapLibreGLAdapter } from 'terra-draw-maplibre-gl-adapter';
 
+import { LocateFixed } from 'lucide-react';
 import { api, resolveAssetUrl } from '../api/client';
-import type { AOI, AnalysisRun, GeoJSONPolygon, MapLayerState } from '../types/geospatial';
+import type { AOI, AnalysisRun, GeoJSONPolygon, GpsFix, MapLayerState } from '../types/geospatial';
 import type { DrawMode } from './CoordinateSearchPanel';
+
+function createCirclePolygon(lon: number, lat: number, radiusM: number, steps = 48): GeoJSON.Polygon {
+  const r = Math.max(4, Math.min(radiusM, 5000));
+  const latRad = (lat * Math.PI) / 180;
+  const dLat = (r / 6378137) * (180 / Math.PI);
+  const dLon = (r / (6378137 * Math.max(0.05, Math.cos(latRad)))) * (180 / Math.PI);
+  const ring: number[][] = [];
+  for (let i = 0; i <= steps; i++) {
+    const a = (i / steps) * Math.PI * 2;
+    ring.push([lon + Math.cos(a) * dLon, lat + Math.sin(a) * dLat]);
+  }
+  return { type: 'Polygon', coordinates: [ring] };
+}
 
 export interface MapCanvasHandle {
   flyTo: (lat: number, lon: number, zoom?: number) => void;
@@ -31,6 +45,9 @@ interface MapCanvasProps {
   onStartBuildingEdit: (building: { id: string; label: string } | null, poly: GeoJSONPolygon | null) => void;
   onOsmBuildingPicked: (name: string, poly: GeoJSONPolygon) => void;
   onSelectAoi: (aoi: AOI) => void;
+  gpsLocation?: GpsFix | null;
+  gpsActive?: boolean;
+  onRecenterGps?: () => void;
 }
 
 const SATELLITE_URL =
@@ -50,6 +67,9 @@ export const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(
       onStartBuildingEdit,
       onOsmBuildingPicked,
       onSelectAoi,
+      gpsLocation = null,
+      gpsActive = false,
+      onRecenterGps,
     },
     ref
   ) => {
@@ -634,13 +654,143 @@ export const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(
       });
     }, [activeRun, mapReady]);
 
+    // Render live GPS position & accuracy radius ring on the map
+    useEffect(() => {
+      const map = mapRef.current;
+      if (!map || !mapReady) return;
+
+      const accuracySrcId = 'gps-accuracy-source';
+      const pointSrcId = 'gps-point-source';
+
+      if (!map.getSource(accuracySrcId)) {
+        map.addSource(accuracySrcId, {
+          type: 'geojson',
+          data: { type: 'FeatureCollection', features: [] },
+        });
+        map.addLayer({
+          id: 'gps-accuracy-fill',
+          type: 'fill',
+          source: accuracySrcId,
+          paint: { 'fill-color': '#e85d2a', 'fill-opacity': 0.14 },
+        });
+        map.addLayer({
+          id: 'gps-accuracy-line',
+          type: 'line',
+          source: accuracySrcId,
+          paint: {
+            'line-color': '#e85d2a',
+            'line-width': 1.25,
+            'line-opacity': 0.65,
+            'line-dasharray': [2, 2],
+          },
+        });
+      }
+
+      if (!map.getSource(pointSrcId)) {
+        map.addSource(pointSrcId, {
+          type: 'geojson',
+          data: { type: 'FeatureCollection', features: [] },
+        });
+        map.addLayer({
+          id: 'gps-point-halo',
+          type: 'circle',
+          source: pointSrcId,
+          paint: {
+            'circle-radius': 13,
+            'circle-color': '#e85d2a',
+            'circle-opacity': 0.25,
+          },
+        });
+        map.addLayer({
+          id: 'gps-point-dot',
+          type: 'circle',
+          source: pointSrcId,
+          paint: {
+            'circle-radius': 6.5,
+            'circle-color': '#e85d2a',
+            'circle-stroke-color': '#f4f3ee',
+            'circle-stroke-width': 2.5,
+          },
+        });
+      }
+
+      const accSrc = map.getSource(accuracySrcId) as maplibregl.GeoJSONSource | undefined;
+      const ptSrc = map.getSource(pointSrcId) as maplibregl.GeoJSONSource | undefined;
+
+      if (!gpsLocation) {
+        accSrc?.setData({ type: 'FeatureCollection', features: [] });
+        ptSrc?.setData({ type: 'FeatureCollection', features: [] });
+        return;
+      }
+
+      accSrc?.setData({
+        type: 'FeatureCollection',
+        features: [
+          {
+            type: 'Feature',
+            properties: {},
+            geometry: createCirclePolygon(gpsLocation.lon, gpsLocation.lat, gpsLocation.accuracyM),
+          },
+        ],
+      });
+      ptSrc?.setData({
+        type: 'FeatureCollection',
+        features: [
+          {
+            type: 'Feature',
+            properties: {},
+            geometry: { type: 'Point', coordinates: [gpsLocation.lon, gpsLocation.lat] },
+          },
+        ],
+      });
+    }, [gpsLocation, mapReady]);
+
     return (
       <div style={{ width: '100%', height: '100%', position: 'relative' }}>
         <div ref={containerRef} style={{ width: '100%', height: '100%' }} />
-        <div className="floating-map-hud">
-          LAT {hudCoords.lat.toFixed(6)} · LON {hudCoords.lon.toFixed(6)} · Z {hudCoords.zoom.toFixed(1)} · PITCH{' '}
-          {hudCoords.pitch.toFixed(0)}°
+        <div className="floating-map-hud" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <span>
+            LAT {hudCoords.lat.toFixed(6)} · LON {hudCoords.lon.toFixed(6)} · Z {hudCoords.zoom.toFixed(1)} · PITCH{' '}
+            {hudCoords.pitch.toFixed(0)}°
+          </span>
+          {gpsLocation && (
+            <span
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 5,
+                color: '#f8b49b',
+                borderLeft: '1px solid var(--border)',
+                paddingLeft: 10,
+              }}
+            >
+              <span className="status-dot" style={{ background: '#e85d2a', animation: gpsActive ? 'pulseDot 1.2s ease-in-out infinite' : 'none' }} />
+              GPS ±{Math.round(gpsLocation.accuracyM)}m
+            </span>
+          )}
         </div>
+        {onRecenterGps && (
+          <button
+            type="button"
+            className={`btn ${gpsActive ? 'btn-active' : ''}`}
+            onClick={onRecenterGps}
+            title={gpsLocation ? 'Center map on live GPS location' : 'Start live GPS tracking'}
+            aria-label="Center map on live GPS location"
+            style={{
+              position: 'absolute',
+              bottom: 14,
+              right: 14,
+              zIndex: 12,
+              padding: '8px 11px',
+              boxShadow: 'var(--shadow-sm)',
+              background: gpsActive ? 'rgba(232, 93, 42, 0.22)' : 'rgba(21, 22, 25, 0.94)',
+              borderColor: gpsActive ? 'var(--border-accent)' : 'var(--border-strong)',
+            }}
+          >
+            <LocateFixed size={15} color={gpsActive ? '#e85d2a' : '#f4f3ee'} />
+            <span style={{ fontSize: 11.5 }}>{gpsActive ? 'Live GPS' : 'Locate Me'}</span>
+          </button>
+        )}
         {pickMessage && (
           <div
             style={{

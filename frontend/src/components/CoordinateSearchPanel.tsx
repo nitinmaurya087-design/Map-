@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ArrowUpRight,
   Box,
   Crosshair,
   Loader2,
+  LocateFixed,
+  LocateOff,
   MapPin,
   MousePointer,
   Navigation,
@@ -17,7 +19,7 @@ import {
 } from 'lucide-react';
 
 import { api } from '../api/client';
-import type { AOI, AsyncJobStatus, GeoJSONPolygon, GeocodeResult } from '../types/geospatial';
+import type { AOI, AsyncJobStatus, GeoJSONPolygon, GeocodeResult, GpsFix } from '../types/geospatial';
 
 export type DrawMode = 'static' | 'polygon' | 'rectangle' | 'select' | 'osm_pick' | 'edit_building';
 
@@ -49,6 +51,11 @@ interface CoordinateSearchPanelProps {
   onRetryJob: () => Promise<void>;
   hasActiveModel: boolean;
   onOpen3DModel: () => void;
+  gpsLocation: GpsFix | null;
+  gpsActive: boolean;
+  gpsError: string | null;
+  onToggleGps: () => void;
+  onFrameGpsLocation: () => void;
 }
 
 export function CoordinateSearchPanel({
@@ -71,6 +78,11 @@ export function CoordinateSearchPanel({
   onRetryJob,
   hasActiveModel,
   onOpen3DModel,
+  gpsLocation,
+  gpsActive,
+  gpsError,
+  onToggleGps,
+  onFrameGpsLocation,
 }: CoordinateSearchPanelProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<GeocodeResult[]>([]);
@@ -79,6 +91,13 @@ export function CoordinateSearchPanel({
   const [latInput, setLatInput] = useState('37.422000');
   const [lonInput, setLonInput] = useState('-122.084100');
   const [coordError, setCoordError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (gpsLocation) {
+      setLatInput(gpsLocation.lat.toFixed(6));
+      setLonInput(gpsLocation.lon.toFixed(6));
+    }
+  }, [gpsLocation]);
 
   async function handleSearch(e: React.FormEvent) {
     e.preventDefault();
@@ -205,7 +224,7 @@ export function CoordinateSearchPanel({
             />
           </div>
         </div>
-        <div className="field-row" style={{ marginBottom: 0 }}>
+        <div className="field-row" style={{ marginBottom: 8 }}>
           <button type="button" className="btn" style={{ flex: 1 }} onClick={() => handleNavigate(false)}>
             <Navigation size={13} /> Jump
           </button>
@@ -213,7 +232,63 @@ export function CoordinateSearchPanel({
             <Box size={13} /> Jump &amp; Frame
           </button>
         </div>
-        {coordError && <div className="error-banner">{coordError}</div>}
+
+        <div className="field-row" style={{ marginBottom: 0 }}>
+          <button
+            type="button"
+            className={`btn ${gpsActive ? 'btn-active' : ''}`}
+            style={{ flex: 1 }}
+            onClick={onToggleGps}
+          >
+            {gpsActive ? <LocateOff size={13} /> : <LocateFixed size={13} />}
+            {gpsActive ? 'Stop Live GPS' : 'Live GPS'}
+          </button>
+          {gpsLocation && (
+            <button type="button" className="btn" style={{ flex: 1 }} onClick={onFrameGpsLocation}>
+              <Crosshair size={13} /> Frame My Spot
+            </button>
+          )}
+        </div>
+
+        {gpsLocation && (
+          <div
+            className="mono-meta"
+            style={{
+              marginTop: 8,
+              padding: '7px 10px',
+              background: 'var(--bg-input)',
+              border: '1px solid var(--border-accent)',
+              borderRadius: 'var(--radius-sm)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 8,
+              color: 'var(--text-primary)',
+            }}
+          >
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <span
+                className="status-dot"
+                style={{
+                  background: 'var(--accent)',
+                  animation: gpsActive ? 'pulseDot 1.2s ease-in-out infinite' : 'none',
+                }}
+              />
+              {gpsActive ? 'LIVE GPS' : 'LAST FIX'}
+            </span>
+            <span style={{ color: 'var(--text-secondary)' }}>
+              ±{Math.round(gpsLocation.accuracyM)}m
+              {typeof gpsLocation.speedMps === 'number' && gpsLocation.speedMps > 0.3
+                ? ` · ${(gpsLocation.speedMps * 3.6).toFixed(1)} km/h`
+                : ''}
+              {typeof gpsLocation.heading === 'number' && Number.isFinite(gpsLocation.heading)
+                ? ` · ${Math.round(gpsLocation.heading)}°`
+                : ''}
+            </span>
+          </div>
+        )}
+
+        {(gpsError || coordError) && <div className="error-banner">{gpsError || coordError}</div>}
       </div>
 
       {/* 02. Building Selection & Footprint Drawing */}
