@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  ArrowUpRight,
   Box,
   Crosshair,
   Loader2,
@@ -24,7 +25,11 @@ interface CoordinateSearchPanelProps {
   drawMode: DrawMode;
   onDrawModeChange: (mode: DrawMode) => void;
   onFlyTo: (lat: number, lon: number, zoom?: number) => void;
-  onDraftPolygonChange: (poly: GeoJSONPolygon | null, suggestedName?: string, source?: 'user_drawn' | 'osm_selected' | 'coordinate_box') => void;
+  onDraftPolygonChange: (
+    poly: GeoJSONPolygon | null,
+    suggestedName?: string,
+    source?: 'user_drawn' | 'osm_selected' | 'coordinate_box'
+  ) => void;
   draftPolygon: GeoJSONPolygon | null;
   aoiName: string;
   onAoiNameChange: (name: string) => void;
@@ -32,7 +37,11 @@ interface CoordinateSearchPanelProps {
   selectedAoi: AOI | null;
   onSelectAoi: (aoi: AOI) => void;
   onDeleteAoi: (aoiId: string) => Promise<void>;
-  onCreate3DModel: (nameOverride?: string, polyOverride?: GeoJSONPolygon, sourceOverride?: 'user_drawn' | 'osm_selected' | 'coordinate_box') => Promise<void>;
+  onCreate3DModel: (
+    nameOverride?: string,
+    polyOverride?: GeoJSONPolygon,
+    sourceOverride?: 'user_drawn' | 'osm_selected' | 'coordinate_box'
+  ) => Promise<void>;
   modeling: boolean;
   modelJob: AsyncJobStatus | null;
   modelError: string | null;
@@ -127,116 +136,143 @@ export function CoordinateSearchPanel({
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-      {/* 1. Location Search Bar */}
+      {/* 01. Location Search & Coordinates */}
       <div className="panel-section">
-        <h2 className="panel-title">Find Building or Location</h2>
-        <form onSubmit={handleSearch} className="field-row">
+        <h2 className="panel-title">
+          <span>
+            <span className="step-index">01</span>Site Location
+          </span>
+        </h2>
+
+        <form onSubmit={handleSearch} className="field-row" style={{ marginBottom: 10 }}>
           <input
             className="input"
-            placeholder="Search building, apartment, address..."
+            placeholder="Search address, building, or city..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
-          <button type="submit" className="btn btn-primary" disabled={searching} aria-label="Search location">
-            <Search size={14} />
+          <button
+            type="submit"
+            className="btn btn-primary"
+            style={{ padding: '0 12px', flexShrink: 0 }}
+            disabled={searching}
+            aria-label="Search location"
+          >
+            {searching ? <Loader2 size={14} className="spin" /> : <Search size={14} />}
           </button>
         </form>
 
         {searchResults.length > 0 && (
-          <div style={{ maxHeight: 145, overflowY: 'auto', marginBottom: 8 }}>
+          <div className="search-dropdown">
             {searchResults.map((r, idx) => (
-              <div
-                key={idx}
-                className="card"
-                style={{ cursor: 'pointer', padding: '7px 10px', marginBottom: 5 }}
-                onClick={() => handleSelectSearchResult(r)}
-              >
-                <div style={{ fontSize: 12, fontWeight: 600 }}>{r.display_name.split(',')[0]}</div>
-                <div style={{ fontSize: 10, color: '#94a3b8' }}>
-                  {r.display_name} ({r.latitude.toFixed(4)}, {r.longitude.toFixed(4)})
+              <div key={idx} className="search-item" onClick={() => handleSelectSearchResult(r)}>
+                <div style={{ fontWeight: 600, color: 'var(--text-primary)' }}>
+                  {r.display_name.split(',')[0]}
+                </div>
+                <div className="mono-meta" style={{ marginTop: 2, lineHeight: 1.35 }}>
+                  {r.display_name}
                 </div>
               </div>
             ))}
           </div>
         )}
 
-        {/* 2. Latitude & Longitude Navigation */}
-        <div className="field-row" style={{ marginTop: 4 }}>
+        <div className="field-row" style={{ marginTop: 2 }}>
           <div style={{ flex: 1 }}>
-            <label style={{ fontSize: 10, color: '#94a3b8' }}>Latitude</label>
+            <label className="field-label" htmlFor="coord-lat">
+              Latitude
+            </label>
             <input
-              className="input"
+              id="coord-lat"
+              className="input input-mono"
               aria-label="Latitude"
               value={latInput}
               onChange={(e) => setLatInput(e.target.value)}
-              placeholder="e.g. 37.4220"
+              placeholder="37.4220"
             />
           </div>
           <div style={{ flex: 1 }}>
-            <label style={{ fontSize: 10, color: '#94a3b8' }}>Longitude</label>
+            <label className="field-label" htmlFor="coord-lon">
+              Longitude
+            </label>
             <input
-              className="input"
+              id="coord-lon"
+              className="input input-mono"
               aria-label="Longitude"
               value={lonInput}
               onChange={(e) => setLonInput(e.target.value)}
-              placeholder="e.g. -122.0841"
+              placeholder="-122.0841"
             />
           </div>
         </div>
         <div className="field-row" style={{ marginBottom: 0 }}>
           <button type="button" className="btn" style={{ flex: 1 }} onClick={() => handleNavigate(false)}>
-            <Navigation size={13} /> Go to Coords
+            <Navigation size={13} /> Jump
           </button>
           <button type="button" className="btn" style={{ flex: 1 }} onClick={() => handleNavigate(true)}>
-            <Box size={13} /> Go &amp; Select Area
+            <Box size={13} /> Jump &amp; Frame
           </button>
         </div>
         {coordError && <div className="error-banner">{coordError}</div>}
       </div>
 
-      {/* 3. Building Selection & Custom Boundary Tools */}
+      {/* 02. Building Selection & Footprint Drawing */}
       <div className="panel-section">
-        <h2 className="panel-title">Select Building or Boundary</h2>
-        <div className="tool-grid" style={{ marginBottom: 10 }}>
+        <h2 className="panel-title">
+          <span>
+            <span className="step-index">02</span>Footprint Tools
+          </span>
+        </h2>
+
+        <div className="tool-grid" style={{ marginBottom: 12 }}>
           <button
             type="button"
-            className={`btn ${drawMode === 'static' ? 'btn-active' : ''}`}
+            className={`btn tool-btn ${drawMode === 'static' ? 'btn-active' : ''}`}
             onClick={() => onDrawModeChange('static')}
           >
-            <MousePointer size={13} /> Move Map
+            <MousePointer size={13} /> Pan Map
           </button>
           <button
             type="button"
-            className={`btn ${drawMode === 'osm_pick' ? 'btn-active' : ''}`}
+            className={`btn tool-btn ${drawMode === 'osm_pick' ? 'btn-active' : ''}`}
             onClick={() => onDrawModeChange('osm_pick')}
             title="Click any building or apartment complex directly on the map"
           >
-            <Crosshair size={13} /> Click Building
+            <Crosshair size={13} /> Pick Building
           </button>
           <button
             type="button"
-            className={`btn ${drawMode === 'polygon' ? 'btn-active' : ''}`}
+            className={`btn tool-btn ${drawMode === 'polygon' ? 'btn-active' : ''}`}
             onClick={() => onDrawModeChange('polygon')}
             title="Click points on the map to outline your building complex"
           >
-            <Pentagon size={13} /> Draw Boundary
+            <Pentagon size={13} /> Polygon
           </button>
           <button
             type="button"
-            className={`btn ${drawMode === 'rectangle' ? 'btn-active' : ''}`}
+            className={`btn tool-btn ${drawMode === 'rectangle' ? 'btn-active' : ''}`}
             onClick={() => onDrawModeChange('rectangle')}
             title="Drag a box around the desired building area"
           >
-            <Square size={13} /> Draw Box
+            <Square size={13} /> Rectangle
           </button>
         </div>
 
-        {/* Active Boundary -> Make 3D Visual Model */}
-        {canCreateModel && (
+        {canCreateModel ? (
           <div className="card selected" style={{ marginBottom: 0 }}>
-            <div style={{ fontSize: 11, color: '#38bdf8', fontWeight: 700, marginBottom: 6 }}>
-              {draftPolygon ? 'Boundary Ready for 3D Modeling' : 'Selected Building Area'}
+            <div
+              className="mono-meta"
+              style={{
+                color: 'var(--accent)',
+                textTransform: 'uppercase',
+                letterSpacing: '0.07em',
+                fontWeight: 600,
+                marginBottom: 7,
+              }}
+            >
+              {draftPolygon ? 'Draft Boundary Ready' : 'Selected Footprint'}
             </div>
+
             <input
               className="input"
               style={{ marginBottom: 8 }}
@@ -245,9 +281,10 @@ export function CoordinateSearchPanel({
               placeholder="Name this building or complex..."
               disabled={modeling}
             />
+
             {selectedAoi && !draftPolygon && (
-              <div style={{ fontSize: 10, color: '#94a3b8', marginBottom: 8 }}>
-                Area: {Math.round(selectedAoi.area_sqm)} m² · {selectedAoi.centroid_lat.toFixed(5)},{' '}
+              <div className="mono-meta" style={{ marginBottom: 10 }}>
+                {Math.round(selectedAoi.area_sqm)} m² &middot; {selectedAoi.centroid_lat.toFixed(5)},{' '}
                 {selectedAoi.centroid_lon.toFixed(5)}
               </div>
             )}
@@ -256,17 +293,17 @@ export function CoordinateSearchPanel({
               <button
                 type="button"
                 className="btn btn-primary"
-                style={{ flex: 1 }}
+                style={{ flex: 1, padding: '8px 12px' }}
                 disabled={modeling}
                 onClick={() => onCreate3DModel()}
               >
                 {modeling ? (
                   <>
-                    <Loader2 size={14} className="spin" /> Creating 3D Model...
+                    <Loader2 size={14} className="spin" /> Generating...
                   </>
                 ) : (
                   <>
-                    <Play size={14} /> Create 3D Visual Model
+                    <Play size={13} fill="currentColor" /> Generate 3D Model
                   </>
                 )}
               </button>
@@ -286,82 +323,117 @@ export function CoordinateSearchPanel({
               <button
                 type="button"
                 className="btn"
-                style={{ width: '100%', marginTop: 6 }}
+                style={{ width: '100%', marginTop: 7 }}
                 onClick={onOpen3DModel}
               >
-                <Box size={13} /> Open Existing 3D Model
+                <span>Open Existing 3D Model</span>
+                <ArrowUpRight size={13} />
               </button>
             )}
           </div>
-        )}
-
-        {!canCreateModel && (
-          <div style={{ fontSize: 11, color: '#94a3b8', lineHeight: 1.45 }}>
-            Search a place, enter coordinates, click a building directly on the map, or draw a custom boundary around a complex to create its 3D model.
+        ) : (
+          <div className="empty-hint">
+            Search a location, pick a building directly on the map, or trace a polygon to generate its 3D massing model.
           </div>
         )}
 
         {modeling && modelJob && (
           <div className="card" style={{ marginTop: 10, marginBottom: 0 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, marginBottom: 4 }}>
-              <span>{modelJob.message || 'Building 3D visual model...'}</span>
-              <strong>{modelJob.progress_pct}%</strong>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                fontSize: 11.5,
+                marginBottom: 7,
+                gap: 8,
+              }}
+            >
+              <span style={{ color: 'var(--text-secondary)' }}>
+                {modelJob.message || 'Building 3D visual model...'}
+              </span>
+              <span className="mono-meta" style={{ color: 'var(--text-primary)', fontWeight: 600 }}>
+                {modelJob.progress_pct}%
+              </span>
             </div>
-            <div style={{ height: 6, borderRadius: 99, background: '#1e293b', overflow: 'hidden', marginBottom: 8 }}>
+            <div className="progress-track">
               <div
-                style={{
-                  width: `${Math.max(8, modelJob.progress_pct)}%`,
-                  height: '100%',
-                  background: '#38bdf8',
-                  transition: 'width 0.25s ease',
-                }}
+                className="progress-fill"
+                style={{ width: `${Math.max(8, modelJob.progress_pct)}%` }}
               />
             </div>
-            <button type="button" className="btn btn-danger" style={{ width: '100%', fontSize: 11 }} onClick={onCancelJob}>
-              <XCircle size={12} /> Cancel
+            <button
+              type="button"
+              className="btn btn-danger"
+              style={{ width: '100%', fontSize: 11, padding: '5px 8px' }}
+              onClick={onCancelJob}
+            >
+              <XCircle size={12} /> Cancel Build
             </button>
           </div>
         )}
 
         {modelError && (
-          <div className="error-banner" style={{ marginTop: 8 }}>
+          <div className="error-banner">
             <div>{modelError}</div>
             {modelJob?.status === 'failed' && (
-              <button type="button" className="btn" style={{ marginTop: 6, width: '100%', fontSize: 11 }} onClick={onRetryJob}>
-                <RotateCcw size={12} /> Retry 3D Model
+              <button
+                type="button"
+                className="btn"
+                style={{ marginTop: 7, width: '100%', fontSize: 11 }}
+                onClick={onRetryJob}
+              >
+                <RotateCcw size={12} /> Retry Generation
               </button>
             )}
           </div>
         )}
       </div>
 
-      {/* 4. Saved Building Areas */}
+      {/* 03. Saved Sites */}
       <div className="panel-section" style={{ borderBottom: 'none', flex: 1, overflowY: 'auto' }}>
-        <h2 className="panel-title">Saved Buildings &amp; Areas ({aois.length})</h2>
+        <h2 className="panel-title">
+          <span>
+            <span className="step-index">03</span>Saved Sites
+          </span>
+          <span style={{ color: 'var(--text-secondary)' }}>{aois.length}</span>
+        </h2>
+
         {aois.length === 0 ? (
-          <div style={{ fontSize: 11, color: '#64748b' }}>No saved building areas yet.</div>
+          <div className="mono-meta">No saved footprints yet.</div>
         ) : (
           aois.map((aoi) => (
             <div
               key={aoi.id}
-              className={`card ${selectedAoi?.id === aoi.id ? 'selected' : ''}`}
-              style={{ cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
+              className={`saved-list-item ${selectedAoi?.id === aoi.id ? 'selected' : ''}`}
               onClick={() => onSelectAoi(aoi)}
             >
-              <div style={{ minWidth: 0 }}>
-                <div style={{ fontWeight: 600, fontSize: 12, display: 'flex', alignItems: 'center', gap: 5 }}>
-                  <MapPin size={12} color="#38bdf8" />
-                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{aoi.name}</span>
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <div
+                  style={{
+                    fontWeight: 600,
+                    fontSize: 12.5,
+                    color: 'var(--text-primary)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 6,
+                  }}
+                >
+                  <MapPin size={12} color={selectedAoi?.id === aoi.id ? '#e85d2a' : '#6e6c65'} />
+                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    {aoi.name}
+                  </span>
                 </div>
-                <div style={{ fontSize: 10, color: '#94a3b8' }}>
-                  {Math.round(aoi.area_sqm)} m² · {aoi.centroid_lat.toFixed(4)}, {aoi.centroid_lon.toFixed(4)}
+                <div className="mono-meta" style={{ marginTop: 3 }}>
+                  {Math.round(aoi.area_sqm)} m² &middot; {aoi.centroid_lat.toFixed(4)}, {aoi.centroid_lon.toFixed(4)}
                 </div>
               </div>
               <button
                 type="button"
                 className="btn btn-danger"
-                style={{ padding: '4px 7px' }}
+                style={{ padding: '5px 7px', flexShrink: 0 }}
                 title="Delete area"
+                aria-label={`Delete ${aoi.name}`}
                 onClick={(e) => {
                   e.stopPropagation();
                   onDeleteAoi(aoi.id);

@@ -178,7 +178,7 @@ export const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(
           type: 'fill',
           source: 'saved-aois',
           paint: {
-            'fill-color': ['case', ['==', ['get', 'selected'], true], '#38bdf8', '#64748b'],
+            'fill-color': ['case', ['==', ['get', 'selected'], true], '#e85d2a', '#a19f96'],
             'fill-opacity': ['case', ['==', ['get', 'selected'], true], 0.14, 0.06],
           },
         });
@@ -187,7 +187,7 @@ export const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(
           type: 'line',
           source: 'saved-aois',
           paint: {
-            'line-color': ['case', ['==', ['get', 'selected'], true], '#38bdf8', '#94a3b8'],
+            'line-color': ['case', ['==', ['get', 'selected'], true], '#e85d2a', '#d6d4cc'],
             'line-width': ['case', ['==', ['get', 'selected'], true], 2.5, 1.5],
           },
         });
@@ -491,7 +491,7 @@ export const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(
           type: 'fill',
           source: 'draft-boundary',
           paint: {
-            'fill-color': '#38bdf8',
+            'fill-color': '#e85d2a',
             'fill-opacity': 0.22,
           },
         });
@@ -500,7 +500,7 @@ export const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(
           type: 'line',
           source: 'draft-boundary',
           paint: {
-            'line-color': '#38bdf8',
+            'line-color': '#e85d2a',
             'line-width': 2.5,
             'line-dasharray': [2, 1.5],
           },
@@ -648,8 +648,8 @@ export const MapCanvas = forwardRef<MapCanvasHandle, MapCanvasProps>(
               top: 16,
               left: '50%',
               transform: 'translateX(-50%)',
-              background: '#0f172a',
-              border: '1px solid #38bdf8',
+              background: '#151619',
+              border: '1px solid #e85d2a',
               padding: '8px 14px',
               borderRadius: 8,
               zIndex: 25,

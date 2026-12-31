@@ -72,7 +72,7 @@ export function ProjectPanel({
 
       <div style={{ marginTop: 8 }}>
         {aois.length === 0 ? (
-          <div style={{ fontSize: 11, color: '#64748b', padding: '6px 0' }}>
+          <div style={{ fontSize: 11, color: '#6e6c65', padding: '6px 0' }}>
             No boundaries saved in this project yet. Draw a polygon, pick a building, or use Fly + Box AOI.
           </div>
         ) : (
@@ -85,7 +85,7 @@ export function ProjectPanel({
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div style={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <MapPin size={12} color="#38bdf8" />
+                  <MapPin size={12} color="#e85d2a" />
                   <span>{aoi.name}</span>
                 </div>
                 <button
@@ -100,7 +100,7 @@ export function ProjectPanel({
                   <Trash2 size={11} />
                 </button>
               </div>
-              <div style={{ fontSize: 11, color: '#94a3b8', marginTop: 4 }}>
+              <div style={{ fontSize: 11, color: '#a19f96', marginTop: 4 }}>
                 {(aoi.area_sqm / 1000).toFixed(2)}k m² · {aoi.centroid_lat.toFixed(4)}, {aoi.centroid_lon.toFixed(4)}
               </div>
             </div>

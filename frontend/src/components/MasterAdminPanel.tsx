@@ -188,7 +188,7 @@ export function MasterAdminPanel() {
 
   if (loading && !config) {
     return (
-      <div style={{ padding: 24, color: '#94a3b8' }}>
+      <div style={{ padding: 24, color: '#a19f96' }}>
         Loading Master Admin Configuration Panel...
       </div>
     );
@@ -201,9 +201,9 @@ export function MasterAdminPanel() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
         <div>
           <h2 style={{ margin: 0, fontSize: 18, display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Sliders size={18} color="#38bdf8" /> Master Admin System Control &amp; Configuration
+            <Sliders size={18} color="#e85d2a" /> Master Admin System Control &amp; Configuration
           </h2>
-          <div style={{ fontSize: 12, color: '#94a3b8', marginTop: 4 }}>
+          <div style={{ fontSize: 12, color: '#a19f96', marginTop: 4 }}>
             Single-operator workspace activated automatically without sign-in or sign-up.
           </div>
         </div>
@@ -246,9 +246,9 @@ export function MasterAdminPanel() {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 14 }}>
         <div className="card" style={{ padding: 16 }}>
           <div className="section-title" style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 10 }}>
-            <Database size={14} color="#38bdf8" /> Database, TLS &amp; Security Configuration
+            <Database size={14} color="#e85d2a" /> Database, TLS &amp; Security Configuration
           </div>
-          <div style={{ fontSize: 12, color: '#cbd5e1', lineHeight: 1.7 }}>
+          <div style={{ fontSize: 12, color: '#d6d4cc', lineHeight: 1.7 }}>
             <div>Environment: <strong>{config?.system?.app_env}</strong> (Single-User: <strong>{String(config?.system?.single_user_mode)}</strong>)</div>
             <div>MySQL Host: <code>{config?.database?.host}:{config?.database?.port}/{config?.database?.database}</code></div>
             <div>Version / Engine: <strong>{db.mysql_version || '—'}</strong> / {db.engine || 'InnoDB'}</div>
@@ -263,7 +263,7 @@ export function MasterAdminPanel() {
           <div className="section-title" style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 10 }}>
             <HardDrive size={14} color="#34d399" /> Storage, Worker &amp; Imagery Providers
           </div>
-          <div style={{ fontSize: 12, color: '#cbd5e1', lineHeight: 1.7 }}>
+          <div style={{ fontSize: 12, color: '#d6d4cc', lineHeight: 1.7 }}>
             <div>Storage Backend: <strong>{config?.storage?.backend}</strong> ({config?.storage?.s3_bucket || config?.storage?.data_dir})</div>
             <div>S3 Endpoint: <code>{config?.storage?.s3_endpoint_url || 'Local Disk'}</code> (Creds: {String(config?.storage?.has_s3_credentials)})</div>
             <div>Cache Limit / Retention: <strong>{config?.storage?.cache_max_size_mb} MB</strong> / <strong>{config?.storage?.asset_retention_days} days</strong></div>
@@ -278,7 +278,7 @@ export function MasterAdminPanel() {
           <div className="section-title" style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 10 }}>
             <Activity size={14} color="#a78bfa" /> Live System Metrics &amp; Queue State
           </div>
-          <div style={{ fontSize: 12, color: '#cbd5e1', lineHeight: 1.7 }}>
+          <div style={{ fontSize: 12, color: '#d6d4cc', lineHeight: 1.7 }}>
             <div>CV Model: <code>{config?.ml_and_llm?.hf_building_model_id}</code></div>
             <div>ONNX Loaded: <strong>{String(config?.ml_and_llm?.model_status?.onnx_loaded)}</strong> ({config?.ml_and_llm?.model_status?.execution_provider})</div>
             <div>HTTP Requests Logged: <strong>{metrics?.http?.total_requests ?? 0}</strong></div>
@@ -294,10 +294,10 @@ export function MasterAdminPanel() {
 
         <form className="card" style={{ padding: 16, gridColumn: '1 / -1' }} onSubmit={handleSaveConfig}>
           <div className="section-title" style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 12 }}>
-            <ShieldCheck size={14} color="#38bdf8" /> Master Pipeline &amp; Model Configuration Controls
+            <ShieldCheck size={14} color="#e85d2a" /> Master Pipeline &amp; Model Configuration Controls
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: 12 }}>
-            <label style={{ fontSize: 11, color: '#94a3b8' }}>
+            <label style={{ fontSize: 11, color: '#a19f96' }}>
               CV Probability Threshold
               <input
                 type="number"
@@ -309,7 +309,7 @@ export function MasterAdminPanel() {
                 style={{ width: '100%', marginTop: 4 }}
               />
             </label>
-            <label style={{ fontSize: 11, color: '#94a3b8' }}>
+            <label style={{ fontSize: 11, color: '#a19f96' }}>
               Default Tile Zoom
               <input
                 type="number"
@@ -320,7 +320,7 @@ export function MasterAdminPanel() {
                 style={{ width: '100%', marginTop: 4 }}
               />
             </label>
-            <label style={{ fontSize: 11, color: '#94a3b8' }}>
+            <label style={{ fontSize: 11, color: '#a19f96' }}>
               Max AOI Area (km²)
               <input
                 type="number"
@@ -332,7 +332,7 @@ export function MasterAdminPanel() {
                 style={{ width: '100%', marginTop: 4 }}
               />
             </label>
-            <label style={{ fontSize: 11, color: '#94a3b8' }}>
+            <label style={{ fontSize: 11, color: '#a19f96' }}>
               Worker Timeout (sec)
               <input
                 type="number"
@@ -343,7 +343,7 @@ export function MasterAdminPanel() {
                 style={{ width: '100%', marginTop: 4 }}
               />
             </label>
-            <label style={{ fontSize: 11, color: '#94a3b8' }}>
+            <label style={{ fontSize: 11, color: '#a19f96' }}>
               Tile Cache TTL (sec)
               <input
                 type="number"
@@ -354,7 +354,7 @@ export function MasterAdminPanel() {
                 style={{ width: '100%', marginTop: 4 }}
               />
             </label>
-            <label style={{ fontSize: 11, color: '#94a3b8' }}>
+            <label style={{ fontSize: 11, color: '#a19f96' }}>
               ONNX Execution Provider
               <select
                 value={onnxProvider}
@@ -367,7 +367,7 @@ export function MasterAdminPanel() {
                 <option value="cuda">cuda</option>
               </select>
             </label>
-            <label style={{ fontSize: 11, color: '#94a3b8' }}>
+            <label style={{ fontSize: 11, color: '#a19f96' }}>
               LLM Max New Tokens
               <input
                 type="number"
@@ -378,7 +378,7 @@ export function MasterAdminPanel() {
                 style={{ width: '100%', marginTop: 4 }}
               />
             </label>
-            <label style={{ fontSize: 11, color: '#94a3b8' }}>
+            <label style={{ fontSize: 11, color: '#a19f96' }}>
               Satellite Provider Name
               <input
                 type="text"
@@ -387,7 +387,7 @@ export function MasterAdminPanel() {
                 style={{ width: '100%', marginTop: 4 }}
               />
             </label>
-            <label style={{ fontSize: 11, color: '#94a3b8' }}>
+            <label style={{ fontSize: 11, color: '#a19f96' }}>
               Model Variant
               <select
                 value={modelVariant}
@@ -400,7 +400,7 @@ export function MasterAdminPanel() {
                 </option>
               </select>
             </label>
-            <label style={{ fontSize: 11, color: '#94a3b8' }}>
+            <label style={{ fontSize: 11, color: '#a19f96' }}>
               3D Reconstruction Mode
               <select
                 value={reconstructionMode}
@@ -413,7 +413,7 @@ export function MasterAdminPanel() {
             </label>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 14 }}>
-            <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: '#cbd5e1' }}>
+            <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: '#d6d4cc' }}>
               <input
                 type="checkbox"
                 checked={llmFallback}
@@ -429,9 +429,9 @@ export function MasterAdminPanel() {
 
         <div className="card" style={{ padding: 16 }}>
           <div className="section-title" style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
-            <BarChart3 size={14} color="#38bdf8" /> VHR Held-Out Validation Benchmark
+            <BarChart3 size={14} color="#e85d2a" /> VHR Held-Out Validation Benchmark
           </div>
-          <div style={{ fontSize: 11, color: '#94a3b8', marginBottom: 10 }}>
+          <div style={{ fontSize: 11, color: '#a19f96', marginBottom: 10 }}>
             Evaluates held-out <code>validation</code> split of <code>hotosm/vhr-building-segmentation</code>.
           </div>
           <div style={{ display: 'flex', gap: 8, marginBottom: 10 }}>
@@ -455,7 +455,7 @@ export function MasterAdminPanel() {
             </button>
           </div>
           {(evalResult || mlStatus?.latest_pretrained_eval) && (
-            <div style={{ fontSize: 11, color: '#cbd5e1', lineHeight: 1.6 }}>
+            <div style={{ fontSize: 11, color: '#d6d4cc', lineHeight: 1.6 }}>
               {(() => {
                 const ev = evalResult || mlStatus.latest_pretrained_eval;
                 return (
@@ -482,7 +482,7 @@ export function MasterAdminPanel() {
             <Cpu size={14} color="#a78bfa" /> PyTorch MPS / CPU Fine-Tuning
           </div>
           <div style={{ display: 'flex', gap: 8, marginBottom: 10 }}>
-            <label style={{ flex: 1, fontSize: 11, color: '#94a3b8' }}>
+            <label style={{ flex: 1, fontSize: 11, color: '#a19f96' }}>
               Train Samples
               <input
                 type="number"
@@ -493,7 +493,7 @@ export function MasterAdminPanel() {
                 style={{ width: '100%', marginTop: 4 }}
               />
             </label>
-            <label style={{ flex: 1, fontSize: 11, color: '#94a3b8' }}>
+            <label style={{ flex: 1, fontSize: 11, color: '#a19f96' }}>
               Epochs
               <input
                 type="number"
@@ -515,7 +515,7 @@ export function MasterAdminPanel() {
             {ftRunning ? 'Training on MPS / CPU...' : 'Fine-Tune DINOv3-S on VHR + AOIs'}
           </button>
           {ftRunning && ftJob && (
-            <div style={{ marginTop: 8, fontSize: 11, color: '#94a3b8' }}>
+            <div style={{ marginTop: 8, fontSize: 11, color: '#a19f96' }}>
               {ftJob.message} ({ftJob.progress_pct}%)
             </div>
           )}
@@ -529,7 +529,7 @@ export function MasterAdminPanel() {
                       Trained on <strong>{fr.device}</strong> · Region chips: {fr.region_specific_samples}
                     </div>
                     {fr.baseline_pretrained_metrics && (
-                      <div style={{ color: '#cbd5e1' }}>
+                      <div style={{ color: '#d6d4cc' }}>
                         Pretrained: IoU={fr.baseline_pretrained_metrics.iou}, Dice={fr.baseline_pretrained_metrics.dice}
                       </div>
                     )}

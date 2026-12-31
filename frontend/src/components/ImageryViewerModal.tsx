@@ -20,7 +20,7 @@ export function ImageryViewerModal({ run }: ImageryViewerModalProps) {
         ) : (
           <div>No mosaic available</div>
         )}
-        <div style={{ marginTop: 10, fontSize: 11, color: '#94a3b8', lineHeight: 1.5 }}>
+        <div style={{ marginTop: 10, fontSize: 11, color: '#a19f96', lineHeight: 1.5 }}>
           <div>
             Provider: <strong>{img?.provider}</strong> · Sensor: <strong>{img?.source_sensor || 'N/A'}</strong>
           </div>
@@ -60,7 +60,7 @@ export function ImageryViewerModal({ run }: ImageryViewerModalProps) {
         ) : (
           <div>No probability heatmap available</div>
         )}
-        <div style={{ marginTop: 10, fontSize: 11, color: '#94a3b8', lineHeight: 1.5 }}>
+        <div style={{ marginTop: 10, fontSize: 11, color: '#a19f96', lineHeight: 1.5 }}>
           <div>
             Variant: <strong>{run.model_variant || run.summary_metrics.model_variant || 'pretrained'}</strong> ·
             Backend: <strong>{run.execution_backend}</strong>
@@ -90,7 +90,7 @@ export function ImageryViewerModal({ run }: ImageryViewerModalProps) {
         ) : (
           <div>No segmentation overlay available</div>
         )}
-        <div style={{ marginTop: 10, fontSize: 11, color: '#94a3b8', lineHeight: 1.5 }}>
+        <div style={{ marginTop: 10, fontSize: 11, color: '#a19f96', lineHeight: 1.5 }}>
           <div>
             Threshold: <strong>{run.summary_metrics.probability_threshold}</strong> · Cyan: Buildings (
             {run.summary_metrics.building_coverage_pct}%) · Green: Vegetation Proxy (

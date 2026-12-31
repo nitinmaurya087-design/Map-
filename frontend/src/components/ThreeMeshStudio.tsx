@@ -161,16 +161,17 @@ export function ThreeMeshStudio({ run }: ThreeMeshStudioProps) {
           position: 'absolute',
           top: 56,
           left: 14,
-          background: 'rgba(15, 23, 42, 0.92)',
-          border: '1px solid rgba(148, 163, 184, 0.25)',
-          borderRadius: 10,
+          background: 'rgba(21, 22, 25, 0.94)',
+          border: '1px solid var(--border-strong)',
+          borderRadius: 'var(--radius)',
           padding: 12,
-          width: 270,
+          width: 264,
+          boxShadow: 'var(--shadow)',
           zIndex: 10,
         }}
       >
         <div className="panel-title">Three.js Metric .GLB Studio</div>
-        <div style={{ fontSize: 11, color: '#94a3b8', marginBottom: 8 }}>
+        <div style={{ fontSize: 11, color: 'var(--text-secondary)', marginBottom: 8 }}>
           Method: <strong>{run.reconstruction_3d.reconstruction_method || 'LOD2'}</strong>
         </div>
 
@@ -184,13 +185,13 @@ export function ThreeMeshStudio({ run }: ThreeMeshStudioProps) {
         </label>
 
         {meshStats && (
-          <div style={{ marginTop: 8, fontSize: 11, color: '#cbd5e1', borderTop: '1px solid rgba(148,163,184,0.2)', paddingTop: 8 }}>
-            <div>Metric Span (UTM ENU):</div>
-            <div>
+          <div style={{ marginTop: 8, fontSize: 11, color: 'var(--text-primary)', borderTop: '1px solid var(--border)', paddingTop: 8 }}>
+            <div className="mono-meta" style={{ marginBottom: 2 }}>Metric Span (UTM ENU)</div>
+            <div className="mono-meta" style={{ fontSize: 11.5, color: 'var(--text-primary)' }}>
               <strong>{meshStats.widthM} m</strong> × <strong>{meshStats.depthM} m</strong> ×{' '}
               <strong>{meshStats.heightM} m</strong>
             </div>
-            <div style={{ color: '#94a3b8' }}>Sub-meshes: {meshStats.meshCount} · Grid: 10 m/div</div>
+            <div className="mono-meta" style={{ marginTop: 2 }}>Sub-meshes: {meshStats.meshCount} · Grid: 10 m/div</div>
           </div>
         )}
         {loadError && <div className="error-banner">{loadError}</div>}

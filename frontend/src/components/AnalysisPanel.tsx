@@ -237,7 +237,7 @@ export function AnalysisPanel({
         </div>
 
         {!selectedAoi ? (
-          <div style={{ fontSize: 12, color: '#94a3b8' }}>
+          <div style={{ fontSize: 12, color: '#a19f96' }}>
             Select or draw an AOI boundary on the map to fetch satellite imagery, extract building footprints, and
             reconstruct a 3D digital twin.
           </div>
@@ -246,7 +246,7 @@ export function AnalysisPanel({
             <div style={{ fontWeight: 700, marginBottom: 6 }}>{selectedAoi.name}</div>
             <div className="field-row">
               <div style={{ flex: 1 }}>
-                <label style={{ fontSize: 10, color: '#94a3b8' }}>Tile Zoom</label>
+                <label style={{ fontSize: 10, color: '#a19f96' }}>Tile Zoom</label>
                 <select className="select" value={zoom} onChange={(e) => setZoom(Number(e.target.value))}>
                   <option value={19}>Z19 (~0.24 m/px)</option>
                   <option value={18}>Z18 (~0.48 m/px)</option>
@@ -254,7 +254,7 @@ export function AnalysisPanel({
                 </select>
               </div>
               <div style={{ flex: 1 }}>
-                <label style={{ fontSize: 10, color: '#94a3b8' }}>CV Threshold</label>
+                <label style={{ fontSize: 10, color: '#a19f96' }}>CV Threshold</label>
                 <input
                   className="input"
                   type="number"
@@ -269,7 +269,7 @@ export function AnalysisPanel({
 
             <div className="field-row">
               <div style={{ flex: 1 }}>
-                <label style={{ fontSize: 10, color: '#94a3b8' }}>Model Variant</label>
+                <label style={{ fontSize: 10, color: '#a19f96' }}>Model Variant</label>
                 <select
                   className="select"
                   value={modelVariant}
@@ -282,7 +282,7 @@ export function AnalysisPanel({
                 </select>
               </div>
               <div style={{ flex: 1 }}>
-                <label style={{ fontSize: 10, color: '#94a3b8' }}>3D Reconstruction</label>
+                <label style={{ fontSize: 10, color: '#a19f96' }}>3D Reconstruction</label>
                 <select
                   className="select"
                   value={reconMode}
@@ -334,16 +334,16 @@ export function AnalysisPanel({
 
             {running && analysisJob && (
               <div style={{ marginTop: 8 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: '#94a3b8' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: '#a19f96' }}>
                   <span>{analysisJob.message}</span>
                   <strong>{analysisJob.progress_pct}%</strong>
                 </div>
-                <div style={{ height: 6, background: '#1e293b', borderRadius: 4, marginTop: 4, overflow: 'hidden' }}>
+                <div style={{ height: 6, background: '#212328', borderRadius: 4, marginTop: 4, overflow: 'hidden' }}>
                   <div
                     style={{
                       width: `${analysisJob.progress_pct}%`,
                       height: '100%',
-                      background: '#38bdf8',
+                      background: '#e85d2a',
                       transition: 'width 0.25s ease',
                     }}
                   />
@@ -390,14 +390,14 @@ export function AnalysisPanel({
               <div className="kpi-box">
                 <div className="kpi-label">Buildings</div>
                 <div className="kpi-value">{activeRun.summary_metrics.fused_building_count}</div>
-                <div style={{ fontSize: 10, color: '#94a3b8' }}>
+                <div style={{ fontSize: 10, color: '#a19f96' }}>
                   CV {activeRun.summary_metrics.cv_detected_count} / OSM {activeRun.summary_metrics.osm_documented_count}
                 </div>
               </div>
               <div className="kpi-box">
                 <div className="kpi-label">Building Cover</div>
                 <div className="kpi-value">{activeRun.summary_metrics.building_coverage_pct}%</div>
-                <div style={{ fontSize: 10, color: '#94a3b8' }}>
+                <div style={{ fontSize: 10, color: '#a19f96' }}>
                   Veg {activeRun.summary_metrics.vegetation_coverage_pct}%
                 </div>
               </div>
@@ -416,12 +416,12 @@ export function AnalysisPanel({
             </div>
 
             {activeRun.summary_metrics.in_situ_evaluation?.status === 'measured_against_osm' && (
-              <div className="card" style={{ borderColor: 'rgba(56, 189, 248, 0.35)' }}>
+              <div className="card" style={{ borderColor: 'rgba(232, 93, 42, 0.45)' }}>
                 <div className="panel-title" style={{ marginBottom: 4 }}>
                   <span>In-Situ Segmentation vs OSM</span>
                   <ProvBadge p="measured" />
                 </div>
-                <div style={{ fontSize: 11, color: '#cbd5e1' }}>
+                <div style={{ fontSize: 11, color: '#d6d4cc' }}>
                   IoU: <strong>{activeRun.summary_metrics.in_situ_evaluation.iou}</strong> · Dice:{' '}
                   <strong>{activeRun.summary_metrics.in_situ_evaluation.dice}</strong> · Prec:{' '}
                   <strong>{activeRun.summary_metrics.in_situ_evaluation.precision}</strong> · Rec:{' '}
@@ -445,15 +445,15 @@ export function AnalysisPanel({
                     }
                   />
                 </div>
-                <div style={{ fontSize: 11, color: '#94a3b8', marginTop: 5 }}>
+                <div style={{ fontSize: 11, color: '#a19f96', marginTop: 5 }}>
                   Area: <strong>{b.area_sqm} m²</strong> · Perimeter: <strong>{b.perimeter_m} m</strong>
                   {b.confidence ? ` · CV Conf: ${(b.confidence * 100).toFixed(1)}%` : ''}
                 </div>
-                <div style={{ fontSize: 11, color: '#94a3b8', marginTop: 3 }}>
+                <div style={{ fontSize: 11, color: '#a19f96', marginTop: 3 }}>
                   Height: <strong>{b.extruded_height_m} m</strong> <ProvBadge p={b.height_provenance} /> · Roof:{' '}
                   <strong>{b.roof_shape}</strong> <ProvBadge p={b.roof_provenance} />
                 </div>
-                <div style={{ fontSize: 11, color: '#94a3b8', marginTop: 3 }}>
+                <div style={{ fontSize: 11, color: '#a19f96', marginTop: 3 }}>
                   Use: {b.documented_details.building_use} · Access: {b.documented_details.wheelchair}
                 </div>
               </div>
@@ -466,7 +466,7 @@ export function AnalysisPanel({
             <div className="kpi-grid">
               <div className="kpi-box">
                 <div className="kpi-label">Measured</div>
-                <div className="kpi-value" style={{ color: '#38bdf8' }}>
+                <div className="kpi-value" style={{ color: '#e85d2a' }}>
                   {provenanceCounts.measured}
                 </div>
               </div>
@@ -484,7 +484,7 @@ export function AnalysisPanel({
               </div>
               <div className="kpi-box">
                 <div className="kpi-label">Unavailable</div>
-                <div className="kpi-value" style={{ color: '#94a3b8' }}>
+                <div className="kpi-value" style={{ color: '#a19f96' }}>
                   {provenanceCounts.unavailable}
                 </div>
               </div>
@@ -492,7 +492,7 @@ export function AnalysisPanel({
 
             <div className="card">
               <div className="panel-title">Imagery Validation &amp; CRS</div>
-              <div style={{ fontSize: 11, color: '#cbd5e1', lineHeight: 1.6 }}>
+              <div style={{ fontSize: 11, color: '#d6d4cc', lineHeight: 1.6 }}>
                 <div>
                   Provider: <strong>{activeRun.imagery?.provider}</strong>
                 </div>
@@ -519,7 +519,7 @@ export function AnalysisPanel({
 
             <div className="card">
               <div className="panel-title">3D Sources &amp; Unavailable Fields</div>
-              <div style={{ fontSize: 11, color: '#94a3b8', lineHeight: 1.5 }}>
+              <div style={{ fontSize: 11, color: '#a19f96', lineHeight: 1.5 }}>
                 <div>Method: {activeRun.reconstruction_3d.reconstruction_method}</div>
                 {activeRun.reconstruction_3d.external_3d_datasets && (
                   <>
@@ -542,10 +542,10 @@ export function AnalysisPanel({
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 700, color: '#34d399' }}>
                 <ShieldCheck size={14} /> Public Safety &amp; Egress Compliance
               </div>
-              <div style={{ fontSize: 11, color: '#cbd5e1', marginTop: 4 }}>
+              <div style={{ fontSize: 11, color: '#d6d4cc', marginTop: 4 }}>
                 {activeRun.safety_assessment.evacuation_connectivity_summary}
               </div>
-              <div style={{ fontSize: 10, color: '#64748b', marginTop: 4 }}>
+              <div style={{ fontSize: 10, color: '#6e6c65', marginTop: 4 }}>
                 {activeRun.safety_assessment.policy_compliance}
               </div>
             </div>
@@ -567,11 +567,11 @@ export function AnalysisPanel({
             {activeRun.safety_assessment.building_assessments.map((ba, idx) => (
               <div key={idx} className="card">
                 <div style={{ fontWeight: 700 }}>{ba.building_label}</div>
-                <div style={{ fontSize: 11, color: '#94a3b8', marginTop: 4 }}>
+                <div style={{ fontSize: 11, color: '#a19f96', marginTop: 4 }}>
                   Nearest Road: <strong>{ba.nearest_road_name}</strong> (
                   {ba.nearest_road_distance_m !== null ? `${ba.nearest_road_distance_m} m` : 'unavailable'})
                 </div>
-                <div style={{ fontSize: 11, color: '#94a3b8', marginTop: 2 }}>
+                <div style={{ fontSize: 11, color: '#a19f96', marginTop: 2 }}>
                   Separation: {ba.min_building_separation_m !== null ? `${ba.min_building_separation_m} m` : 'N/A'} ·
                   Hydrant: {ba.nearest_fire_hydrant_m !== null ? `${ba.nearest_fire_hydrant_m} m` : 'unavailable'}
                 </div>
@@ -592,7 +592,7 @@ export function AnalysisPanel({
                 <span>Grounded AI Assessment</span>
                 <Bot size={13} />
               </div>
-              <div style={{ fontSize: 11, color: '#38bdf8', marginBottom: 6 }}>
+              <div style={{ fontSize: 11, color: '#e85d2a', marginBottom: 6 }}>
                 Engine: {activeRun.llm_report.model_id || activeRun.llm_report.engine}
               </div>
               <div style={{ fontSize: 12, lineHeight: 1.5 }}>{activeRun.llm_report.executive_summary}</div>
@@ -654,7 +654,7 @@ export function AnalysisPanel({
                 <span>VHR Held-Out Validation Benchmark</span>
                 <BarChart3 size={13} />
               </div>
-              <div style={{ fontSize: 11, color: '#94a3b8', marginBottom: 8 }}>
+              <div style={{ fontSize: 11, color: '#a19f96', marginBottom: 8 }}>
                 Evaluates on held-out <code>validation</code> split of <code>hotosm/vhr-building-segmentation</code>.
               </div>
               {userRole !== 'admin' && (
@@ -681,7 +681,7 @@ export function AnalysisPanel({
                 </button>
               </div>
               {(evalResult || mlStatus?.latest_pretrained_eval) && (
-                <div style={{ fontSize: 11, color: '#cbd5e1', lineHeight: 1.5 }}>
+                <div style={{ fontSize: 11, color: '#d6d4cc', lineHeight: 1.5 }}>
                   {(() => {
                     const ev = evalResult || mlStatus.latest_pretrained_eval;
                     return (
@@ -712,7 +712,7 @@ export function AnalysisPanel({
               </div>
               <div className="field-row">
                 <div style={{ flex: 1 }}>
-                  <label style={{ fontSize: 10, color: '#94a3b8' }}>Train Samples</label>
+                  <label style={{ fontSize: 10, color: '#a19f96' }}>Train Samples</label>
                   <input
                     className="input"
                     type="number"
@@ -723,7 +723,7 @@ export function AnalysisPanel({
                   />
                 </div>
                 <div style={{ flex: 1 }}>
-                  <label style={{ fontSize: 10, color: '#94a3b8' }}>Epochs</label>
+                  <label style={{ fontSize: 10, color: '#a19f96' }}>Epochs</label>
                   <input
                     className="input"
                     type="number"
@@ -745,7 +745,7 @@ export function AnalysisPanel({
               </button>
 
               {ftRunning && ftJob && (
-                <div style={{ marginTop: 8, fontSize: 11, color: '#94a3b8' }}>
+                <div style={{ marginTop: 8, fontSize: 11, color: '#a19f96' }}>
                   {ftJob.message} ({ftJob.progress_pct}%)
                 </div>
               )}
@@ -760,7 +760,7 @@ export function AnalysisPanel({
                           Trained on <strong>{fr.device}</strong> · Region chips: {fr.region_specific_samples}
                         </div>
                         {fr.baseline_pretrained_metrics && (
-                          <div style={{ color: '#cbd5e1' }}>
+                          <div style={{ color: '#d6d4cc' }}>
                             Pretrained Baseline: IoU={fr.baseline_pretrained_metrics.iou}, Dice=
                             {fr.baseline_pretrained_metrics.dice}
                           </div>
@@ -780,7 +780,7 @@ export function AnalysisPanel({
         )}
 
         {tab !== 'ml' && !activeRun && (
-          <div style={{ fontSize: 12, color: '#64748b', textAlign: 'center', marginTop: 28 }}>
+          <div style={{ fontSize: 12, color: '#6e6c65', textAlign: 'center', marginTop: 28 }}>
             No analysis run selected yet. Pick or draw a boundary and click{' '}
             <strong>Analyze AOI &amp; Reconstruct 3D Twin</strong>.
           </div>

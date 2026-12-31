@@ -223,10 +223,11 @@ export function DigitalTwinViewer({ run }: DigitalTwinViewerProps) {
           zIndex: 20,
           display: 'flex',
           gap: 4,
-          background: 'rgba(15, 23, 42, 0.94)',
-          border: '1px solid rgba(148, 163, 184, 0.28)',
-          borderRadius: 8,
+          background: 'rgba(21, 22, 25, 0.94)',
+          border: '1px solid var(--border-strong)',
+          borderRadius: 'var(--radius-sm)',
           padding: 3,
+          boxShadow: 'var(--shadow-sm)',
         }}
       >
         <button
@@ -254,11 +255,12 @@ export function DigitalTwinViewer({ run }: DigitalTwinViewerProps) {
               position: 'absolute',
               top: 56,
               left: 14,
-              background: 'rgba(15, 23, 42, 0.92)',
-              border: '1px solid rgba(148, 163, 184, 0.25)',
-              borderRadius: 10,
+              background: 'rgba(21, 22, 25, 0.94)',
+              border: '1px solid var(--border-strong)',
+              borderRadius: 'var(--radius)',
               padding: 12,
-              width: 270,
+              width: 264,
+              boxShadow: 'var(--shadow)',
               zIndex: 10,
             }}
           >
@@ -295,13 +297,14 @@ export function DigitalTwinViewer({ run }: DigitalTwinViewerProps) {
           position: 'absolute',
           bottom: 16,
           right: 16,
-          background: 'rgba(15, 23, 42, 0.94)',
-          border: '1px solid rgba(56, 189, 248, 0.35)',
-          borderRadius: 10,
+          background: 'rgba(21, 22, 25, 0.95)',
+          border: '1px solid var(--border-strong)',
+          borderRadius: 'var(--radius)',
           padding: 12,
-          width: 300,
+          width: 296,
           maxHeight: '54vh',
           overflowY: 'auto',
+          boxShadow: 'var(--shadow)',
           zIndex: 10,
         }}
       >
@@ -339,13 +342,13 @@ export function DigitalTwinViewer({ run }: DigitalTwinViewerProps) {
             </div>
             {selectedBuilding.documented_details?.address &&
               selectedBuilding.documented_details.address !== 'unavailable' && (
-                <div style={{ marginTop: 8, fontSize: 11, color: '#cbd5e1' }}>
-                  Address: {selectedBuilding.documented_details.address}
-                </div>
+            <div style={{ marginTop: 8, fontSize: 11, color: 'var(--text-secondary)' }}>
+              Address: {selectedBuilding.documented_details.address}
+            </div>
               )}
           </div>
         ) : (
-          <div style={{ fontSize: 12, color: '#94a3b8' }}>
+          <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
             Click any 3D structure to view its dimensions, height, and footprint details. Drag to rotate, scroll to zoom.
           </div>
         )}

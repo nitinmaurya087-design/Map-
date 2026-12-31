@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Compass } from 'lucide-react';
 
 import { api } from './api/client';
 import { CoordinateSearchPanel, type DrawMode } from './components/CoordinateSearchPanel';
@@ -254,30 +254,34 @@ export default function App() {
 
   if (!systemReady) {
     return (
-      <div
-        style={{
-          height: '100vh',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          background: '#050811',
-          color: '#e2e8f0',
-          padding: 24,
-        }}
-      >
-        <div className="card" style={{ maxWidth: 420, padding: 24, textAlign: 'center' }}>
-          <h2 style={{ margin: '0 0 8px 0', fontSize: 18 }}>GeoTwin 3D Building Studio</h2>
+      <div className="boot-screen">
+        <div className="boot-card">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
+            <div className="brand-mark">
+              <Compass size={16} strokeWidth={2.2} />
+            </div>
+            <div>
+              <div style={{ fontSize: 16, fontWeight: 700, letterSpacing: '-0.02em' }}>GeoTwin 3D</div>
+              <div className="mono-meta">Survey &amp; Massing Studio</div>
+            </div>
+          </div>
+
           {activationError ? (
             <>
               <div className="error-banner" style={{ marginBottom: 14 }}>
                 {activationError}
               </div>
-              <button className="btn btn-primary" onClick={activateSystem}>
+              <button className="btn btn-primary" style={{ width: '100%' }} onClick={activateSystem}>
                 Retry Connection
               </button>
             </>
           ) : (
-            <div style={{ fontSize: 13, color: '#94a3b8' }}>Starting GeoTwin workspace...</div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <div className="progress-track" style={{ marginBottom: 0 }}>
+                <div className="progress-fill" style={{ width: '48%' }} />
+              </div>
+              <div className="mono-meta">Connecting to GeoTwin workspace...</div>
+            </div>
           )}
         </div>
       </div>
@@ -374,12 +378,20 @@ export default function App() {
                   top: 14,
                   right: 16,
                   zIndex: 20,
-                  background: 'rgba(15, 23, 42, 0.92)',
+                  background: 'rgba(21, 22, 25, 0.94)',
+                  borderColor: 'var(--border-strong)',
+                  boxShadow: 'var(--shadow-sm)',
                 }}
               >
                 <ArrowLeft size={14} /> Back to Map
               </button>
-              <Suspense fallback={<div style={{ padding: 24, color: '#94a3b8' }}>Loading 3D Visual Model...</div>}>
+              <Suspense
+                fallback={
+                  <div className="mono-meta" style={{ padding: 24 }}>
+                    Loading 3D Visual Model...
+                  </div>
+                }
+              >
                 <DigitalTwinViewer run={activeRun} />
               </Suspense>
             </div>
